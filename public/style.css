@@ -1,1 +1,22 @@
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
 
+.poster-banner {
+  height: 140px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px;
+  border-top-left-radius: 6px;
+  border-top-right-radius: 6px;
+}
+
+.movie-card {
+  transition: transform 0.15s ease-in-out;
+}
+
+.movie-card:hover {
+  transform: translateY(-4px);
+  border-color: #dc3545 !important;
+}

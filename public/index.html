@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StreamX OTT Platform — CSE Mini Project</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-dark text-light">
+
+  <!-- Top Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-black border-bottom border-secondary sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold text-danger" href="#" onclick="showSection('home')">
+        Stream<span class="text-white">X</span> <small class="badge bg-secondary fs-6 ms-1">OTT v1.0</small>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0" id="mainNavLinks" style="display:none;">
+          <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('home')">Browse & Search</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('watchlist')">My Watchlist & History</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('plans')">Subscriptions & Invoices</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" onclick="showSection('profiles')">Profiles & Devices</a></li>
+          <li class="nav-item" id="adminNavItem" style="display:none;">
+            <a class="nav-link text-warning fw-semibold" href="#" onclick="showSection('admin')">Admin & Royalty Console</a>
+          </li>
+        </ul>
+        <div class="d-flex align-items-center gap-2" id="navUserControls" style="display:none;">
+          <span class="badge bg-primary" id="navPlanBadge">Plan: None</span>
+          <span class="badge bg-info text-dark" id="navProfileBadge">Profile: -</span>
+          <button class="btn btn-outline-light btn-sm" onclick="logoutUser()">Logout</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Global Alert Toast -->
+  <div class="container mt-3">
+    <div id="alertBox" class="alert d-none" role="alert"></div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 1: LOGIN & OTP REGISTRATION (DFD Process 1.1 & 1.2)  -->
+  <!-- ========================================================= -->
+  <div id="authSection" class="container my-5">
+    <div class="row justify-content-center">
+      <div class="col-md-5">
+        <div class="card bg-secondary bg-opacity-10 border-secondary text-light shadow">
+          <div class="card-header border-secondary">
+            <ul class="nav nav-tabs card-header-tabs" id="authTabs">
+              <li class="nav-item">
+                <button class="nav-link active text-dark fw-bold" id="loginTabBtn" onclick="switchAuthTab('login')">Login</button>
+              </li>
+              <li class="nav-item">
+                <button class="nav-link text-light" id="signupTabBtn" onclick="switchAuthTab('signup')">Sign Up (OTP)</button>
+              </li>
+            </ul>
+          </div>
+          <div class="card-body p-4">
+            <!-- Login Form -->
+            <form id="loginForm" onsubmit="handleLogin(event)">
+              <h5 class="mb-3">Sign In to OTT Platform</h5>
+              <div class="mb-3">
+                <label class="form-label">Email Address</label>
+                <input type="email" id="loginEmail" class="form-control bg-dark text-light border-secondary" value="ayush@ott.in" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Password</label>
+                <input type="password" id="loginPassword" class="form-control bg-dark text-light border-secondary" value="123456" required>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Device Name (for Device Tracking)</label>
+                <select id="loginDevice" class="form-select bg-dark text-light border-secondary">
+                  <option value="Chrome Web Browser (Linux)">Chrome Web Browser (Linux)</option>
+                  <option value="Android Smartphone">Android Smartphone</option>
+                  <option value="Smart TV (WebOS)">Smart TV (WebOS)</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-danger w-100 fw-bold">Login</button>
+              <div class="mt-3 p-2 bg-dark rounded border border-secondary small">
+                <strong>Demo Accounts (Pre-seeded):</strong><br>
+                Subscriber: <code>ayush@ott.in</code> / <code>123456</code><br>
+                Content Admin: <code>admin@ott.in</code> / <code>admin123</code>
+              </div>
+            </form>
+
+            <!-- Sign Up Form -->
+            <form id="signupForm" class="d-none" onsubmit="handleSignup(event)">
+              <h5 class="mb-3">Create New Subscriber Account</h5>
+              <div class="mb-2">
+                <label class="form-label">Full Name</label>
+                <input type="text" id="regName" class="form-control bg-dark text-light border-secondary" placeholder="e.g., Rahul Sharma" required>
+              </div>
+              <div class="mb-2">
+                <label class="form-label">Email</label>
+                <div class="input-group">
+                  <input type="email" id="regEmail" class="form-control bg-dark text-light border-secondary" placeholder="rahul@example.com" required>
+                  <button type="button" class="btn btn-outline-warning" onclick="requestOtp()">Send OTP</button>
+                </div>
+              </div>
+              <div class="mb-2">
+                <label class="form-label">Mobile Number</label>
+                <input type="text" id="regMobile" class="form-control bg-dark text-light border-secondary" placeholder="9876543210" required>
+              </div>
+              <div class="row mb-2">
+                <div class="col">
+                  <label class="form-label">OTP</label>
+                  <input type="text" id="regOtp" class="form-control bg-dark text-light border-secondary" placeholder="4-digit OTP" required>
+                </div>
+                <div class="col">
+                  <label class="form-label">Country</label>
+                  <select id="regCountry" class="form-select bg-dark text-light border-secondary">
+                    <option value="India">India</option>
+                    <option value="US">United States</option>
+                    <option value="UK">United Kingdom</option>
+                  </select>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Password</label>
+                <input type="password" id="regPassword" class="form-control bg-dark text-light border-secondary" required>
+              </div>
+              <button type="submit" class="btn btn-success w-100 fw-bold">Verify OTP & Register</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 2: HOME — CONTENT DISCOVERY & STREAMING (DFD 4 & 5)  -->
+  <!-- ========================================================= -->
+  <div id="homeSection" class="container my-4 d-none">
+    <!-- Continue Watching Row (from D4 Viewing History) -->
+    <div id="continueWatchingBlock" class="mb-4 d-none">
+      <h5 class="border-start border-4 border-danger ps-2 mb-3">Continue Watching</h5>
+      <div class="row g-3" id="continueWatchingGrid"></div>
+    </div>
+
+    <!-- Search & Filter Bar (DFD 4.1) -->
+    <div class="card bg-black border-secondary p-3 mb-4">
+      <div class="row g-2 align-items-end">
+        <div class="col-md-4">
+          <label class="form-label small text-secondary">Search Title / Cast / Keyword</label>
+          <input type="text" id="searchQuery" class="form-control bg-dark text-light border-secondary" placeholder="Search movies, shows, actors..." onkeyup="loadCatalogue()">
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small text-secondary">Genre</label>
+          <select id="filterGenre" class="form-select bg-dark text-light border-secondary" onchange="loadCatalogue()">
+            <option value="All">All Genres</option>
+            <option value="Sci-Fi">Sci-Fi</option>
+            <option value="Thriller">Thriller</option>
+            <option value="Drama">Drama</option>
+            <option value="Romance">Romance</option>
+            <option value="Horror">Horror</option>
+            <option value="Anime">Anime</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small text-secondary">Audio Language</label>
+          <select id="filterLang" class="form-select bg-dark text-light border-secondary" onchange="loadCatalogue()">
+            <option value="All">All Languages</option>
+            <option value="Hindi">Hindi</option>
+            <option value="English">English</option>
+            <option value="Bengali">Bengali</option>
+            <option value="Tamil">Tamil</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small text-secondary">Simulated Bandwidth</label>
+          <select id="simBandwidth" class="form-select bg-dark text-warning border-secondary">
+            <option value="12.0">12 Mbps (High Speed)</option>
+            <option value="5.0" selected>5 Mbps (Standard 4G)</option>
+            <option value="1.5">1.5 Mbps (Slow Network)</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <label class="form-label small text-secondary">Viewer Location</label>
+          <select id="simCountry" class="form-select bg-dark text-info border-secondary">
+            <option value="India" selected>India</option>
+            <option value="US">United States</option>
+            <option value="Japan">Japan (Geo-Test)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <h5 class="border-start border-4 border-primary ps-2 mb-3">Recommended & Licensed Catalogue</h5>
+    <div class="row g-3" id="catalogueGrid"></div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 3: WATCHLIST & VIEWING HISTORY (DFD 4.2 & 6.1)       -->
+  <!-- ========================================================= -->
+  <div id="watchlistSection" class="container my-4 d-none">
+    <h4 class="mb-3">My Watchlist</h4>
+    <div class="row g-3 mb-5" id="watchlistGrid"></div>
+
+    <h4 class="mb-3">Viewing History</h4>
+    <div class="table-responsive">
+      <table class="table table-dark table-striped table-bordered border-secondary">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Genre</th>
+            <th>Language</th>
+            <th>Last Resume Position</th>
+            <th>Total Watch Time</th>
+            <th>Last Watched</th>
+          </tr>
+        </thead>
+        <tbody id="historyTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 4: SUBSCRIPTION PLANS & PAYMENT GATEWAY (DFD 2.0)    -->
+  <!-- ========================================================= -->
+  <div id="plansSection" class="container my-4 d-none">
+    <h4 class="mb-3">Subscription Plans</h4>
+    <div class="row g-3 mb-4" id="plansGrid"></div>
+
+    <div class="card bg-black border-secondary p-3 mb-4">
+      <h5 class="text-info">Payment Gateway Checkout</h5>
+      <div class="row g-3 align-items-end mt-1">
+        <div class="col-md-3">
+          <label class="form-label">Selected Plan</label>
+          <select id="checkoutPlanId" class="form-select bg-dark text-light border-secondary"></select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Payment Method</label>
+          <select id="checkoutMethod" class="form-select bg-dark text-light border-secondary">
+            <option value="UPI (GPay / PhonePe)">UPI (GPay / PhonePe)</option>
+            <option value="Credit / Debit Card">Credit / Debit Card</option>
+            <option value="Net Banking">Net Banking</option>
+            <option value="Paytm Wallet">Paytm Wallet</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <div class="form-check mb-2">
+            <input class="form-check-input" type="checkbox" id="simPayFail">
+            <label class="form-check-label text-warning small" for="simPayFail">
+              Simulate Gateway Decline / Timeout
+            </label>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <button class="btn btn-success w-100 fw-bold" onclick="processPayment()">Pay & Activate Plan</button>
+        </div>
+      </div>
+    </div>
+
+    <h5>Billing & Invoices</h5>
+    <div class="table-responsive">
+      <table class="table table-dark table-bordered border-secondary">
+        <thead>
+          <tr>
+            <th>Invoice No</th>
+            <th>Plan</th>
+            <th>Amount (incl. 18% GST)</th>
+            <th>Payment Method</th>
+            <th>Transaction ID</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody id="invoicesTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 5: PROFILES & DEVICE MANAGEMENT (DFD 1.3)            -->
+  <!-- ========================================================= -->
+  <div id="profilesSection" class="container my-4 d-none">
+    <div class="row g-4">
+      <div class="col-md-6">
+        <div class="card bg-black border-secondary p-3">
+          <h5>Manage Profiles (Parental Controls)</h5>
+          <div id="profilesList" class="my-3 d-flex flex-wrap gap-2"></div>
+          <hr class="border-secondary">
+          <h6>Create New Profile (Max 5)</h6>
+          <div class="row g-2">
+            <div class="col-md-6">
+              <input type="text" id="newProfileName" class="form-control bg-dark text-light border-secondary" placeholder="Profile Name">
+            </div>
+            <div class="col-md-6">
+              <div class="form-check mt-2">
+                <input class="form-check-input" type="checkbox" id="newProfileKids">
+                <label class="form-check-label" for="newProfileKids">Kids Profile (U-Rated Only)</label>
+              </div>
+            </div>
+            <div class="col-12">
+              <button class="btn btn-primary btn-sm" onclick="createProfile()">Add Profile</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6">
+        <div class="card bg-black border-secondary p-3">
+          <h5>Logged-In Devices</h5>
+          <table class="table table-dark table-sm mt-2">
+            <thead>
+              <tr><th>Device ID</th><th>Device Name</th><th>Action</th></tr>
+            </thead>
+            <tbody id="devicesTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 6: ADMIN CONTENT & ROYALTY CONSOLE (DFD 3.0 & 6.2)   -->
+  <!-- ========================================================= -->
+  <div id="adminSection" class="container my-4 d-none">
+    <h4 class="text-warning mb-3">Content Admin & Provider Analytics Console</h4>
+
+    <!-- KPI Cards -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-3">
+        <div class="card bg-black border-secondary p-3 text-center">
+          <small class="text-secondary">Registered Subscribers</small>
+          <h3 id="kpiUsers" class="text-info mb-0">0</h3>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card bg-black border-secondary p-3 text-center">
+          <small class="text-secondary">Active Subscriptions</small>
+          <h3 id="kpiSubs" class="text-success mb-0">0</h3>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card bg-black border-secondary p-3 text-center">
+          <small class="text-secondary">Total Platform Revenue</small>
+          <h3 id="kpiRev" class="text-warning mb-0">Rs. 0</h3>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="card bg-black border-secondary p-3 text-center">
+          <small class="text-secondary">Monthly Churn Rate</small>
+          <h3 id="kpiChurn" class="text-danger mb-0">0%</h3>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content Ingestion & Transcoding Form (DFD 3.1 & 3.2) -->
+    <div class="card bg-black border-secondary p-3 mb-4">
+      <h5>Upload, Transcode & Publish Content</h5>
+      <form onsubmit="uploadContent(event)" class="row g-2 mt-1">
+        <div class="col-md-3">
+          <input type="text" id="admTitle" class="form-control bg-dark text-light border-secondary" placeholder="Title Name *" required>
+        </div>
+        <div class="col-md-2">
+          <select id="admGenre" class="form-select bg-dark text-light border-secondary">
+            <option value="Thriller">Thriller</option>
+            <option value="Sci-Fi">Sci-Fi</option>
+            <option value="Drama">Drama</option>
+            <option value="Romance">Romance</option>
+            <option value="Horror">Horror</option>
+            <option value="Anime">Anime</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <select id="admLang" class="form-select bg-dark text-light border-secondary">
+            <option value="Hindi">Hindi</option>
+            <option value="English">English</option>
+            <option value="Bengali">Bengali</option>
+            <option value="Tamil">Tamil</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <select id="admRating" class="form-select bg-dark text-light border-secondary">
+            <option value="U">U (Universal/Kids)</option>
+            <option value="13+">13+</option>
+            <option value="16+">16+</option>
+            <option value="18+">18+</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <select id="admPlan" class="form-select bg-dark text-light border-secondary">
+            <option value="Mobile">Min Plan: Mobile</option>
+            <option value="Basic">Min Plan: Basic</option>
+            <option value="Premium">Min Plan: Premium</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <input type="text" id="admRegion" class="form-control bg-dark text-light border-secondary" value="India" placeholder="Allowed Regions (e.g. India, US)">
+        </div>
+        <div class="col-md-3">
+          <input type="text" id="admCast" class="form-control bg-dark text-light border-secondary" placeholder="Cast Members">
+        </div>
+        <div class="col-md-4">
+          <input type="text" id="admSynopsis" class="form-control bg-dark text-light border-secondary" placeholder="Short Synopsis">
+        </div>
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-warning w-100 fw-bold">Ingest & Publish</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Content Provider Royalty & Viewership Report (DFD 6.2) -->
+    <h5>Content Provider Viewership & Royalty Report</h5>
+    <div class="table-responsive">
+      <table class="table table-dark table-bordered border-secondary">
+        <thead>
+          <tr>
+            <th>Title ID</th>
+            <th>Title</th>
+            <th>Language / Genre</th>
+            <th>Min Plan</th>
+            <th>Unique Viewers</th>
+            <th>Total Watch (Mins)</th>
+            <th>Provider Royalty (INR)</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="royaltyTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIDEO PLAYER MODAL (LEVEL 2 DFD: 5.1 -> 5.2 -> 5.3 -> 5.4)-->
+  <!-- ========================================================= -->
+  <div class="modal fade" id="playerModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content bg-black text-light border-secondary">
+        <div class="modal-header border-secondary">
+          <h5 class="modal-title" id="playerTitle">Streaming Title</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" onclick="stopPlayer()"></button>
+        </div>
+        <div class="modal-body">
+          <video id="html5Video" class="w-100 rounded border border-secondary" controls></video>
+
+          <!-- Level 2 DFD Telemetry Box (Great for CSE Viva Demonstration!) -->
+          <div class="mt-3 p-2 bg-dark rounded border border-info small">
+            <strong class="text-info">Stream &amp; Playback Info:</strong>
+            <div id="streamTelemetry" class="mt-1 text-light"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
