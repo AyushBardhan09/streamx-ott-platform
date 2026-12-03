@@ -1,0 +1,13 @@
+{
+  "name": "streamx-ott-platform",
+  "version": "1.0.0",
+  "description": "OTT Platform Prototype (3rd Year CSE Software Engineering Mini-Project)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "sqlite3": "^5.1.7"
+  }
+}
